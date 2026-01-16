@@ -1,74 +1,83 @@
 # Testing Guide
 
-This directory contains tests for the coastline extraction project. Tests use pytest.
+This directory contains the test suite for the CoastlineExtraction project.
 
-## Running Tests
-
-### Install test dependencies
+## Quick Start
 
 ```bash
-# activate your virtual environment first
-venv\Scripts\activate  # Windows
-# or: source venv/bin/activate  # Linux/Mac
-
-# install pytest
+# install test dependencies
 pip install pytest pytest-cov
-```
 
-### Run all tests
-
-```bash
-# basic test run
-pytest tests/
-
-# with verbose output
+# run all tests
 pytest tests/ -v
 
-# with coverage report
-pytest tests/ --cov=. --cov-report=html
+# run with coverage
+pytest tests/ --cov=. --cov-report=term-missing
 ```
 
-### Run specific test file
+## Test Files
+
+| File | Tests | What it covers |
+|------|-------|----------------|
+| `test_load_config.py` | 9 | Configuration loading and path helpers |
+| `test_check_crs.py` | 9 | CRS detection and matching for rasters/vectors |
+| `test_rastertools.py` | 16 | Sliding window, morphological ops, NDWI formula, Otsu threshold |
+| `test_spatial_utils.py` | 14 | Spatial overlap detection, geometry operations |
+| `test_integration.py` | 10 | End-to-end workflow tests with real sample data |
+
+**Total: 58 tests**
+
+## Running Specific Tests
 
 ```bash
+# single file
 pytest tests/test_load_config.py -v
-```
 
-### Run a single test
-
-```bash
+# single test
 pytest tests/test_load_config.py::test_load_config_loads_successfully -v
+
+# tests matching a pattern
+pytest tests/ -k "ndwi" -v
 ```
 
 ## Test Structure
 
-- `conftest.py` - shared fixtures and setup
-- `test_*.py` - individual test files for each module
-- `fixtures/` - sample data files for testing (coming soon)
+```
+tests/
+├── __init__.py          # package init
+├── conftest.py          # shared fixtures
+├── test_load_config.py  # config system tests
+├── test_check_crs.py    # CRS validation tests
+├── test_rastertools.py  # raster processing tests
+├── test_spatial_utils.py # spatial utility tests
+├── test_integration.py  # end-to-end workflow tests
+└── README.md            # this file
+```
+
+## Fixtures (conftest.py)
+
+- `temp_dir` - temporary directory, auto-cleaned after test
+- `project_root` - path to project root
+- `sample_config_path` - path to config template
+- `sample_data_dir` - path to sample data
+- `mock_config` - fake config dict for testing
 
 ## Writing New Tests
 
-When adding new tests:
-
-1. Create a new file named `test_<module_name>.py`
-2. Import the functions you want to test
-3. Write test functions starting with `test_`
-4. Use fixtures from conftest.py for common setup
+1. Create a file named `test_<module>.py`
+2. Import what you need to test
+3. Write functions starting with `test_`
+4. Use fixtures from conftest.py for setup
 
 Example:
 ```python
-def test_my_function():
-    result = my_function(input_data)
-    assert result == expected_output
+def test_my_function(temp_dir):
+    result = my_function()
+    assert result == expected
 ```
-
-## Current Test Coverage
-
-- Configuration loading (load_config.py) ✓
-- More tests coming soon...
 
 ## Notes
 
-- Tests require sample data files to be present
-- Some tests might fail if config paths are not set up correctly
-- Make sure you're in project root when running tests
+- Some tests create temporary rasters/shapefiles - they're cleaned up automatically
+- Integration tests use actual sample data from `sample_data/`
+- Tests avoid importing modules with heavy deps (like arosics) by testing algorithm logic directly
